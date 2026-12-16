@@ -1,15 +1,32 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildContentSecurityPolicy, createNonce } from "@/lib/security/headers";
+import { hasLocale, negotiateLocale } from "@/lib/i18n/config";
 
 /**
- * Adds a per-request nonce-based Content-Security-Policy (ADR-0002).
+ * Runs before every page request and does two things:
  *
- * The nonce goes on the request (so Next.js and the root layout can read it
- * while rendering) and the same policy goes on the response. Nothing else is
- * done here: no logging, no request inspection, no PRR handling (the app
+ * 1. Language routing. Pages live under /en/… and /hi/…; a path without a
+ *    locale (/, /help) is redirected to the browser's preferred supported
+ *    language (Accept-Language). No cookie is set.
+ * 2. A per-request nonce-based Content-Security-Policy (ADR-0002). The nonce
+ *    goes on the request (so Next.js and the root layout can read it) and the
+ *    same policy goes on the response.
+ *
+ * Nothing else: no logging, no request inspection, no PRR handling (the app
  * never puts a PRR in a URL).
  */
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const firstSegment = pathname.split("/")[1] ?? "";
+
+  if (!hasLocale(firstSegment)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${negotiateLocale(request.headers.get("accept-language"))}${pathname === "/" ? "" : pathname}`;
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Vary", "Accept-Language");
+    return redirect;
+  }
+
   const nonce = createNonce();
   const csp = buildContentSecurityPolicy({ nonce, isDev: process.env.NODE_ENV === "development" });
 
@@ -25,9 +42,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Pages only: skip static files, image optimisation and metadata files.
-      source:
-        "/((?!_next/static|_next/image|icon.svg|opengraph-image|robots.txt|sitemap.xml|manifest.webmanifest).*)",
+      // Pages only: skip Next internals, metadata images and any file with an
+      // extension (robots.txt, sitemap.xml, icon.svg, /ocr/… engine files).
+      source: "/((?!_next/static|_next/image|opengraph-image|.*\\..*).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

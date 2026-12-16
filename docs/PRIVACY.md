@@ -10,6 +10,9 @@ The user-facing policy is the `/privacy` page (`frontend/src/app/privacy/page.ts
 | PRR history (opt-in): `prr`, `searchedAt` | Local Storage `rpt:history:v1` | No |
 | History opt-in flag | Local Storage `rpt:history-enabled:v1` | No |
 | Theme preference | Local Storage `rpt:theme:v1` | No |
+| Receipt photo (when scanning) | Memory only (`blob:` preview), released when the scanner closes | No: recognised on the device |
+| OCR model cache | IndexedDB (tesseract.js), after the first scan | No |
+| Share message | Handed to the OS share sheet or clipboard by the user | Only to the app the user picks |
 | Server access logs (IP, time, path, user agent) | Hosting provider | Standard; paths never contain a PRR |
 
 Never collected: names, phone numbers, addresses, ID documents, payment data, parcel contents or any parcel status.
@@ -22,6 +25,16 @@ There are no cookies, no analytics, no advertising, no third-party scripts, font
 - Up to 20 entries, newest first. Re-tracking a PRR moves it to the top (no duplicates).
 - Tracking again from history re-runs the same hand-off (copy and open the official portal).
 - Other open tabs stay in sync through the `storage` event.
+
+## Receipt scanning
+
+- Off unless the user opens the scanner and picks a photo. The engine is downloaded from our own site only at that point.
+- Recognition happens in a Web Worker on the device. No upload code exists, and the e2e test asserts that all requests during a scan are same-origin GETs for engine files.
+- Only 10-digit numbers are offered, and nothing is used until the user picks one. Other text on the receipt (names, phone numbers) is discarded with the recognised text.
+
+## Language
+
+The language is chosen from the browser's `Accept-Language` header on the first visit, or from the URL. No cookie is set.
 
 ## Data minimisation
 

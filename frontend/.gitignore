@@ -48,3 +48,6 @@ next-env.d.ts
 
 # allow the documented example file
 !.env.example
+
+# on-device OCR engine, copied from node_modules by scripts/copy-ocr-assets.mjs
+/public/ocr/

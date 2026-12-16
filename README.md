@@ -4,13 +4,20 @@ A fast, private, accessible helper for tracking Indian Railways parcels by their
 
 > **Independent project.** This is an independent parcel tracking assistance application. It is not affiliated with, endorsed by or operated by Indian Railways, CRIS or the Ministry of Railways.
 
-## What it does (Phase 1)
+## What it does
 
 1. Checks that the PRR is a valid 10-digit number.
 2. Copies it to the clipboard.
 3. Opens the official portal, <https://parcel.indianrail.gov.in/>, in a new tab, where the user pastes the PRR and answers the portal's CAPTCHA.
 
 It also keeps an optional, on-device list of recent searches and has help/FAQ, privacy and disclaimer pages.
+
+### Added in Phase 2
+
+- **English and Hindi:** every page is available at `/en/…` and `/hi/…`, and first visits follow the browser's language.
+- **Receipt scanning:** take or choose a photo of the PWB/LT receipt and pick the PRR. The text is read **on the device** with a self-hosted OCR engine; the photo is never uploaded.
+- **Share:** send the PRR and the steps to the receiver through the phone's share sheet (WhatsApp, SMS and so on), or copy the message on desktop.
+- **Redesigned UI:** animated railway hero, ticket-style input with a digit progress rail, a hand-off timeline, and scroll reveals. All motion respects reduced-motion settings.
 
 **It does not show parcel status.** No officially supported public PRR tracking API has been identified, and the project does not scrape, automate or bypass the official portal's CAPTCHA. Live tracking inside the app is **blocked pending written approval** from Indian Railways / CRIS. See [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md).
 

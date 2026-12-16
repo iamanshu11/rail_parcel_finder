@@ -16,6 +16,10 @@ Security baseline for Phase 1 (frontend only). Reporting instructions are in the
 | Users mistaking the app for an official service | Medium | Independence statement in footer and pages; original branding; no railway logos |
 | Supply chain | Medium | Few dependencies, exact pins for runtime libraries, lockfile, `npm audit`, Dependabot |
 | Secret exposure | Low | No secrets exist; only `NEXT_PUBLIC_SITE_URL` is read (test-enforced) |
+| Receipt photo leakage | High | OCR runs in the browser; engine self-hosted; no upload code; e2e asserts every request during a scan is a same-origin GET |
+| Third-party code in the OCR engine | Medium | Pinned tesseract.js 7.0.0 from npm, served from our origin under a CSP that allows only same-origin scripts and WebAssembly (no JS eval, no network beyond self) |
+| Wrong number picked from a receipt | Medium | Candidates shown for the user to choose; PRR-labelled first, phone numbers flagged; never auto-submitted |
+| PRR leaked via sharing | Medium | PRR only in the message body handed to the OS share sheet; never in a URL (unit-tested) |
 
 ## Input validation
 
@@ -45,15 +49,19 @@ Only `OfficialPortalLink` renders external links: fixed `href`, `target="_blank"
 | Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)` | `next.config.ts` |
 | Cross-Origin-Resource-Policy | `same-origin` | `next.config.ts` |
 | X-Powered-By | removed (`poweredByHeader: false`) | `next.config.ts` |
+| CSP for `/ocr/*` | `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'` + `Cache-Control: public, max-age=31536000, immutable` | `next.config.ts` (`buildOcrAssetHeaders`) |
+
+`'wasm-unsafe-eval'` applies **only** to the OCR worker files and permits compiling WebAssembly, not evaluating JavaScript. Page CSP is unchanged. The language redirect in `src/proxy.ts` sets `Vary: Accept-Language` and no cookie.
 
 Development relaxes `script-src` (`'unsafe-eval'`) and `style-src` (`'unsafe-inline'`), because React's dev tooling needs them. Production does not. HSTS `preload` is deliberately left out until the production domain is final.
 
 ## Dependency security
 
-- Runtime dependencies: `next`, `react`, `react-dom`, `zod`. Everything else is dev-only.
+- Runtime dependencies: `next`, `react`, `react-dom`, `zod`, `tesseract.js` and `@tesseract.js-data/eng` (OCR, loaded only when scanning). Everything else is dev-only.
 - Runtime and test-tool versions are pinned exactly; `package-lock.json` is committed; CI uses `npm ci`.
 - `npm audit` reported **0 vulnerabilities** at the time of writing (16 Dec 2026).
 - Dependabot opens weekly update PRs (`.github/dependabot.yml`). Upgrade one major dependency at a time, read its migration notes (Next.js ships docs in `node_modules/next/dist/docs`), and run `npm run check` and `npm run test:e2e` before merging.
+- `tests/unit/lockfile.test.ts` fails if `package-lock.json` loses Rolldown's per-platform bindings. This happened after `npm install <pkg>` during Phase 2.
 - npm sometimes omits Rolldown's native binding on macOS (npm/cli#4828). If Vitest reports "Cannot find native binding", delete `node_modules` and `package-lock.json`, run `npm install`, and confirm the lockfile lists `@rolldown/binding-*` entries for all platforms.
 
 ## Reporting vulnerabilities

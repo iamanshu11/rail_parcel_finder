@@ -28,6 +28,9 @@
   --warning-soft: #fdf3e3;
   --danger: #b42318;
   --danger-soft: #fdecea;
+  --signal: #9a4a00;
+  --signal-soft: #fff4e0;
+  --card-glass: rgb(255 255 255 / 0.92);
 }
 
 .dark {
@@ -50,6 +53,9 @@
   --warning-soft: #2e2210;
   --danger: #ff9d94;
   --danger-soft: #3a1714;
+  --signal: #fbbf24;
+  --signal-soft: #2e2210;
+  --card-glass: rgb(21 32 54 / 0.9);
 }
 
 @theme inline {
@@ -72,6 +78,30 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-card-glass: var(--card-glass);
+  /* Fixed hero palette: the hero is a night-sky band in both themes. */
+  --color-night: #070f22;
+  --color-night-2: #0e1d3f;
+  --color-night-3: #17306a;
+  --color-amber: #fbbf24;
+  --color-saffron: #fb923c;
+  --color-teal: #2dd4bf;
+
+  --animate-train-run: train-run 18s linear infinite;
+  --animate-sleepers: sleepers 0.9s linear infinite;
+  --animate-float-a: float-a 14s ease-in-out infinite;
+  --animate-float-b: float-b 18s ease-in-out infinite;
+  --animate-pop: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  --animate-hop: hop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-fade-up: fade-up 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shine: shine 2.8s ease-in-out infinite;
+  --animate-laser: laser 1.8s ease-in-out infinite alternate;
+  --animate-dash: dash 1.2s linear infinite;
+  --animate-blink: blink 2.4s steps(1) infinite;
+  --animate-burst: burst 900ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  --animate-shake: shake 360ms ease-in-out both;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -110,7 +140,123 @@
   }
 }
 
+/* ---------- Motion ---------- */
+
+@keyframes train-run {
+  from { transform: translateX(-320px); }
+  to { transform: translateX(calc(100vw + 40px)); }
+}
+@keyframes sleepers {
+  from { background-position-x: 0; }
+  to { background-position-x: -28px; }
+}
+@keyframes float-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, 30px) scale(1.12); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translate(0, 0) scale(1.05); }
+  50% { transform: translate(-50px, -20px) scale(0.92); }
+}
+@keyframes pop {
+  from { transform: scaleY(0.2); opacity: 0.2; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes hop {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  60% { transform: translateY(-5px) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shine {
+  0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+@keyframes laser {
+  from { top: 4%; }
+  to { top: 92%; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes burst {
+  0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--dy, -60px)) rotate(var(--rot, 180deg)) scale(0.4); opacity: 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@layer components {
+  /* Railway sleepers under the hero track. */
+  .rail-sleepers {
+    background-image: repeating-linear-gradient(90deg, rgb(148 163 184 / 0.35) 0 6px, transparent 6px 28px);
+    background-size: 28px 100%;
+  }
+  /* Ticket perforation along the edge of the tracking card. */
+  .ticket-perforation {
+    background-image: radial-gradient(circle at 8px 50%, var(--surface-muted) 4px, transparent 4.5px);
+    background-size: 16px 100%;
+  }
+  /* Subtle dotted grid in the hero. */
+  .hero-grid {
+    background-image: radial-gradient(rgb(148 163 184 / 0.18) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+  .text-gradient-signal {
+    background: linear-gradient(100deg, var(--color-amber), var(--color-saffron) 55%, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Animated gradient border used on feature cards (hover). */
+  .glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(130deg, var(--color-amber), var(--color-saffron), var(--color-teal), var(--accent));
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .glow-border:hover::before,
+  .glow-border:focus-within::before {
+    opacity: 1;
+  }
+}
+
+/* Scroll-driven reveal: progressive enhancement, no JavaScript. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .motion-safe-only {
+    display: none !important;
+  }
+  .reveal {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

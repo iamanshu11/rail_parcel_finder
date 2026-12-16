@@ -78,8 +78,8 @@ describe("static security headers", () => {
 describe("source code guarantees", () => {
   it("uses dangerouslySetInnerHTML only for the constant theme script in the root layout", () => {
     const users = files.filter((f) => f.text.includes("dangerouslySetInnerHTML")).map((f) => f.path);
-    expect(users).toEqual(["app/layout.tsx"]);
-    const layout = files.find((f) => f.path === "app/layout.tsx")!.text;
+    expect(users).toEqual(["app/[lang]/layout.tsx"]);
+    const layout = files.find((f) => f.path === "app/[lang]/layout.tsx")!.text;
     expect(layout).toMatch(/dangerouslySetInnerHTML=\{\{ __html: THEME_INIT_SCRIPT \}\}/);
   });
 

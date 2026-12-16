@@ -19,13 +19,13 @@ function resolveSiteUrl(raw: string | undefined): URL {
   }
 }
 
+/**
+ * Language-independent settings. Translated names, descriptions and the
+ * independence statement live in src/lib/i18n/dictionaries.
+ */
 export const siteConfig = {
+  /** English name, used where no locale applies (manifest, OG image). */
   name: "Indian Railway Parcel Tracker",
   shortName: "Parcel Tracker",
-  description:
-    "Enter your 10-digit PRR number and continue to the official Indian Railways parcel tracking facility. An independent assistance tool, not affiliated with Indian Railways.",
   url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  locale: "en_IN",
-  independenceStatement:
-    "This is an independent parcel tracking assistance application. It is not affiliated with, endorsed by or operated by Indian Railways, CRIS or the Ministry of Railways.",
 } as const;

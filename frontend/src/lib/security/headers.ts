@@ -28,6 +28,7 @@ export function buildContentSecurityPolicy({ nonce, isDev }: { nonce: string; is
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],
     "manifest-src": ["'self'"],
+    // The OCR worker is loaded from /ocr/<version>/worker.min.js (same origin).
     "worker-src": ["'self'"],
   };
   const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(" ")}`);
@@ -71,4 +72,22 @@ export function buildStaticSecurityHeaders({ isDev }: { isDev: boolean }): Heade
     headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" });
   }
   return headers;
+}
+
+/**
+ * Headers for the self-hosted OCR engine under /ocr/<version>/ (see
+ * src/lib/scan/ocr-assets.ts). The worker runs with its own policy:
+ * same-origin scripts and fetches only, plus 'wasm-unsafe-eval', which lets
+ * it compile WebAssembly but NOT evaluate JavaScript strings. The page's own
+ * CSP is unchanged. Files are versioned by folder, so they can be cached
+ * as immutable.
+ */
+export function buildOcrAssetHeaders(): HeaderEntry[] {
+  return [
+    {
+      key: "Content-Security-Policy",
+      value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+    },
+    { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+  ];
 }

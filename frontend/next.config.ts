@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { buildStaticSecurityHeaders } from "./src/lib/security/headers";
+import { buildOcrAssetHeaders, buildStaticSecurityHeaders } from "./src/lib/security/headers";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -26,7 +26,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   async headers() {
-    return [{ source: "/:path*", headers: buildStaticSecurityHeaders({ isDev }) }];
+    return [
+      { source: "/:path*", headers: buildStaticSecurityHeaders({ isDev }) },
+      // Self-hosted OCR engine (receipt scanning). See buildOcrAssetHeaders.
+      { source: "/ocr/:path*", headers: buildOcrAssetHeaders() },
+    ];
   },
 };
 

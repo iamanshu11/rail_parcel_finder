@@ -20,6 +20,7 @@ Phase 1 is a **hand-off assistant**. The app validates the PRR, copies it, and o
 - One-step hand-off: copy the PRR and open the fixed official URL in a new tab.
 - Clipboard and popup-blocker fallbacks: manual "Copy PRR" button and a safe "Open official portal" link.
 - Opt-in, on-device search history (Local Storage, max 20, no server).
+- **Phase 2:** English and Hindi (`/en`, `/hi`), receipt scanning that reads the PRR from a photo on the device, sharing the PRR and steps through the phone's share sheet, and a redesigned, animated interface.
 - Help/FAQ, About, Privacy and Disclaimer pages.
 - Light, dark and system themes; responsive from 360 px; WCAG 2.2 AA target (axe-scanned).
 - Strict nonce-based Content-Security-Policy and hardening headers.

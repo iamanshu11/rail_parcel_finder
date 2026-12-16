@@ -22,6 +22,9 @@ One tool per job: Vitest for unit and component tests (no Jest), Playwright for 
 - **History:** add, prevent duplicates, reuse, remove, clear, limit 20, malformed storage, storage unavailable (`tracking-history.test.ts`, `TrackingWorkspace.test.tsx`, `tracking.spec.ts`).
 - **Hand-off:** fixed URL opened, clipboard success and failure, popup blocked, invalid PRR blocked, no request to undocumented endpoints and none carrying the PRR (`official-portal.test.ts`, `handoff.test.ts`, `TrackingWorkspace.test.tsx`, `tracking.spec.ts`).
 - **UI:** 360/390 px without horizontal overflow, keyboard submit and skip link, validation, theme switching and persistence, mobile and desktop navigation, error states, empty history (`site.spec.ts`, `Layout.test.tsx`).
+- **Hindi / i18n:** locale negotiation, path switching, dictionary key/placeholder parity, Devanagari coverage (`i18n.test.ts`); Hindi UI, redirects, `<html lang>`, hreflang, no cookie (`ScanAndShare.test.tsx`, `site.spec.ts`).
+- **Receipt scanning:** candidate extraction incl. split digits, labels, phone flags, duplicates (`prr-extract.test.ts`); dialog flow with a mocked engine (`ScanAndShare.test.tsx`); **real on-device OCR** on a synthetic receipt, same-origin-only requests, no auto-submit (`scan-share.spec.ts`); OCR asset version pin and CSP (`ocr-assets.test.ts`, `site.spec.ts`).
+- **Sharing:** share sheet, cancel, copy fallback, PRR never in a URL (`share.test.ts`, `scan-share.spec.ts`).
 - **Security:** allow-list rejects untrusted destinations, safe link attributes, no analytics, no secret env reads, no unsafe HTML, strict CSP and headers (`security.test.ts`, `site.spec.ts`).
 
 ## Commands
@@ -42,3 +45,7 @@ First run of e2e on a new machine: `npx playwright install chromium`.
 - Real screen readers (manual pass recommended).
 - WebKit / Firefox (only Chromium is installed; add projects in `playwright.config.ts` when needed).
 - The real portal's behaviour after hand-off. This is out of scope by design.
+- OCR accuracy on real, photographed railway receipts (only a synthetic image is tested). Field-test with real receipts before launch.
+- Hindi translation quality (needs a native-speaker review).
+
+Current totals (16 Dec 2026): 150 unit/component tests; 156 Playwright tests across three viewports (149 run, 7 viewport-specific skips). Axe scans run with reduced motion so entrance animations don't skew contrast measurement.

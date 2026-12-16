@@ -9,7 +9,9 @@ export interface ModalProps {
   description?: ReactNode;
   children?: ReactNode;
   /** Buttons rendered in the footer. */
-  actions: ReactNode;
+  actions?: ReactNode;
+  /** Wider dialog for richer content (e.g. the receipt scanner). */
+  size?: "sm" | "lg";
 }
 
 /**
@@ -17,7 +19,7 @@ export interface ModalProps {
  * focus containment, Escape to close, an inert background and focus return to
  * the opener, without a third-party dependency.
  */
-export function Modal({ open, onClose, title, description, children, actions }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, actions, size = "sm" }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -47,7 +49,7 @@ export function Modal({ open, onClose, title, description, children, actions }: 
         // A click on the backdrop targets the <dialog> element itself.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface-raised p-0 text-ink shadow-xl"
+      className={`m-auto ${size === "lg" ? "w-[min(34rem,calc(100vw-1.5rem))]" : "w-[min(28rem,calc(100vw-2rem))]"} max-h-[calc(100dvh-2rem)] rounded-3xl border border-line bg-surface-raised p-0 text-ink shadow-2xl open:animate-fade-up`}
     >
       <div className="p-6">
         <h2 id={titleId} className="text-lg font-semibold">
@@ -59,7 +61,7 @@ export function Modal({ open, onClose, title, description, children, actions }: 
           </div>
         ) : null}
         {children}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{actions}</div>
+        {actions ? <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{actions}</div> : null}
       </div>
     </dialog>
   );

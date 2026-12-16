@@ -1,8 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TrackingWorkspace } from "@/components/tracking/TrackingWorkspace";
 import { STORAGE_KEYS } from "@/lib/constants/app";
+import { renderWithI18n } from "../utils/render";
 
 const PORTAL = "https://parcel.indianrail.gov.in/";
 
@@ -14,7 +15,7 @@ function setup(writeText: (text: string) => Promise<void> = vi.fn().mockResolved
   const user = userEvent.setup();
   // user-event installs its own clipboard stub; replace it after setup.
   setClipboard(writeText);
-  render(<TrackingWorkspace />);
+  renderWithI18n(<TrackingWorkspace />);
   const input = screen.getByRole("textbox", { name: "PRR number" });
   const submit = screen.getByRole("button", { name: /track on official portal/i });
   return { user, input, submit };
@@ -135,7 +136,7 @@ describe("official portal hand-off", () => {
     await user.type(input, "1234567890");
     await user.click(submit);
     await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent(/official parcel portal opened.*1234567890 copied/i),
+      expect(screen.getByTestId("handoff-announcer")).toHaveTextContent(/official parcel portal opened.*1234567890 copied/i),
     );
   });
 

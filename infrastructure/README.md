@@ -11,3 +11,9 @@ No infrastructure code exists yet.
 - No analytics or log forwarders that capture request bodies. PRRs never appear in URLs, but keep it that way.
 
 Docker, Terraform and similar files will be added only when there is a deployment target to describe.
+
+## Phase 2 additions
+
+- `npm run build` runs `prebuild`, which copies the OCR engine into `public/ocr/<version>/` (about 14 MB on disk, of which a device downloads about 7 MB on its first scan). Make sure the build step runs on the host (Vercel does this by default).
+- Keep the `/ocr/*` headers from `next.config.ts` (its own CSP and immutable caching). A CDN may cache these files, since they are versioned by folder.
+- `/` and other locale-less paths redirect by `Accept-Language` and send `Vary: Accept-Language`. CDNs must not cache that redirect without honouring `Vary`.

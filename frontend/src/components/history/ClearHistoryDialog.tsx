@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { format } from "@/lib/i18n/format";
 
 export interface ClearHistoryDialogProps {
   open: boolean;
@@ -11,19 +13,20 @@ export interface ClearHistoryDialogProps {
 }
 
 export function ClearHistoryDialog({ open, count, onCancel, onConfirm }: ClearHistoryDialogProps) {
+  const { t } = useI18n();
   return (
     <Modal
       open={open}
       onClose={onCancel}
-      title="Clear search history?"
-      description={`This removes ${count === 1 ? "the 1 saved PRR" : `all ${count} saved PRRs`} from this browser. It can’t be undone.`}
+      title={t.history.clearTitle}
+      description={count === 1 ? t.history.clearOne : format(t.history.clearMany, { count })}
       actions={
         <>
           <Button variant="secondary" onClick={onCancel} autoFocus>
-            Cancel
+            {t.history.cancel}
           </Button>
           <Button variant="danger" onClick={onConfirm}>
-            Clear history
+            {t.history.confirmClear}
           </Button>
         </>
       }

@@ -15,6 +15,9 @@
 | FR-09 | Recover from corrupted or unavailable Local Storage | Implemented |
 | FR-10 | Help/FAQ, About, Privacy, Disclaimer pages | Implemented |
 | FR-11 | Light, dark and system themes | Implemented |
+| FR-14 | Full Hindi interface with its own URLs; language picked from browser preference or switcher | Implemented (Phase 2) |
+| FR-15 | Read PRR candidates from a receipt photo on the device; user confirms; never auto-submits | Implemented (Phase 2) |
+| FR-16 | Share PRR and tracking steps via the device share sheet, with copy fallback | Implemented (Phase 2) |
 | FR-12 | Display parcel booking details, status, timeline or train data | **Deferred**: blocked pending railway approval |
 | FR-13 | Notifications on status change | **Deferred**: blocked pending railway approval |
 

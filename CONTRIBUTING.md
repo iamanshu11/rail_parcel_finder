@@ -17,7 +17,11 @@ npx playwright install chromium   # first time only, for e2e tests
 npm run dev
 ```
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.12 or newer. `npm run dev` and `npm run build` first copy the OCR engine into `public/ocr/` (git-ignored).
+
+**Adding a dependency:** `npm install <pkg>` can drop Rolldown's platform bindings from `package-lock.json` (npm/cli#4828), and `tests/unit/lockfile.test.ts` will then fail. If it does, run `rm -rf node_modules package-lock.json && npm install` and commit the regenerated lockfile.
+
+**Strings:** add every user-facing string to `src/lib/i18n/dictionaries/en.ts` **and** `hi.ts`. The parity test fails if a key or `{placeholder}` is missing.
 
 ## Before opening a pull request
 

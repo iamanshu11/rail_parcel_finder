@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isThemePreference, resolveTheme, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { formatSearchDate } from "@/lib/utils/formatting";
+import { en } from "@/lib/i18n/dictionaries/en";
 import { siteConfig } from "@/config/site";
 
 describe("theme", () => {
@@ -34,7 +35,7 @@ describe("formatSearchDate", () => {
 
 describe("site config", () => {
   it("states independence from Indian Railways", () => {
-    expect(siteConfig.independenceStatement).toBe(
+    expect(en.ui.common.independenceStatement).toBe(
       "This is an independent parcel tracking assistance application. It is not affiliated with, endorsed by or operated by Indian Railways, CRIS or the Ministry of Railways.",
     );
   });

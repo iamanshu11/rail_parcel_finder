@@ -8,7 +8,7 @@ test.describe("tracking hand-off", () => {
     consoleErrors,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1, name: "Track Your Indian Railways Parcel" })).toBeVisible();
 
     await page.getByRole("textbox", { name: "PRR number" }).fill(SAMPLE_PRR);
@@ -41,12 +41,14 @@ test.describe("tracking hand-off", () => {
     // Every other request stays on our own origin (no analytics or third parties).
     const foreign = requests.filter((r) => !r.url().startsWith("http://localhost") && !r.url().includes("indianrail.gov.in"));
     expect(foreign.map((r) => r.url())).toEqual([]);
+    // The OCR engine is only downloaded when someone actually scans.
+    expect(requests.filter((r) => r.url().includes("/ocr/"))).toEqual([]);
 
     expect(consoleErrors).toEqual([]);
   });
 
   test("keyboard only: tab to the field, type and press Enter", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/en");
     const input = page.getByRole("textbox", { name: "PRR number" });
     await input.focus();
     await expect(input).toBeFocused();
@@ -57,7 +59,7 @@ test.describe("tracking hand-off", () => {
 
   test("skip link moves focus to the main content", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard skip link is a desktop interaction");
-    await page.goto("/");
+    await page.goto("/en");
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
     await expect(skip).toBeFocused();
@@ -65,7 +67,7 @@ test.describe("tracking hand-off", () => {
   });
 
   test("invalid PRR shows an error and cannot open the portal", async ({ page, requests }) => {
-    await page.goto("/");
+    await page.goto("/en");
     let popups = 0;
     page.on("popup", () => (popups += 1));
     const input = page.getByRole("textbox", { name: "PRR number" });
@@ -88,7 +90,7 @@ test.describe("tracking hand-off", () => {
     await page.addInitScript(() => {
       window.open = () => null;
     });
-    await page.goto("/");
+    await page.goto("/en");
     await page.getByRole("textbox", { name: "PRR number" }).fill(SAMPLE_PRR);
     await page.getByRole("button", { name: /track on official portal/i }).click();
 
@@ -107,7 +109,7 @@ test.describe("tracking hand-off", () => {
         value: { writeText: () => Promise.reject(new DOMException("denied", "NotAllowedError")) },
       });
     });
-    await page.goto("/");
+    await page.goto("/en");
     await page.getByRole("textbox", { name: "PRR number" }).fill(SAMPLE_PRR);
     await Promise.all([
       page.waitForEvent("popup"),
@@ -121,7 +123,7 @@ test.describe("tracking hand-off", () => {
 
 test.describe("on-device history", () => {
   test("saves only when enabled, survives reload, and can be removed and cleared", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/en");
     const history = page.getByRole("region", { name: "Recent searches" });
     await expect(history.getByText("No saved searches")).toBeVisible();
 
@@ -152,7 +154,7 @@ test.describe("on-device history", () => {
 
   test("recovers from corrupted Local Storage", async ({ page, consoleErrors }) => {
     await page.addInitScript(() => localStorage.setItem("rpt:history:v1", "{broken json"));
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.getByRole("region", { name: "Recent searches" }).getByText("No saved searches")).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
