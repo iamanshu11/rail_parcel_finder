@@ -24,6 +24,8 @@ One tool per job: Vitest for unit and component tests (no Jest), Playwright for 
 - **UI:** 360/390 px without horizontal overflow, keyboard submit and skip link, validation, theme switching and persistence, mobile and desktop navigation, error states, empty history (`site.spec.ts`, `Layout.test.tsx`).
 - **Hindi / i18n:** locale negotiation, path switching, dictionary key/placeholder parity, Devanagari coverage (`i18n.test.ts`); Hindi UI, redirects, `<html lang>`, hreflang, no cookie (`ScanAndShare.test.tsx`, `site.spec.ts`).
 - **Receipt scanning:** candidate extraction incl. split digits, labels, phone flags, duplicates (`prr-extract.test.ts`); dialog flow with a mocked engine (`ScanAndShare.test.tsx`); **real on-device OCR** on a synthetic receipt, same-origin-only requests, no auto-submit (`scan-share.spec.ts`); OCR asset version pin and CSP (`ocr-assets.test.ts`, `site.spec.ts`).
+- **Network isolation:** an automatic fixture (`tests/e2e/fixtures.ts`) answers the railway domain with a local stub and blocks every other external request in every test, so no test can reach the real portal or the internet. CI runners outside India can't reach the real portal, and tests that opened it used to hang.
+- **No-JS safety:** with JavaScript disabled, submitting the form never puts the PRR in the URL (the input has no `name`).
 - **Sharing:** share sheet, cancel, copy fallback, PRR never in a URL (`share.test.ts`, `scan-share.spec.ts`).
 - **Security:** allow-list rejects untrusted destinations, safe link attributes, analytics limited to Clarity, production-only and masked, Clarity origins in the CSP only when on, no secret env reads, no unsafe HTML, strict CSP and headers (`security.test.ts`, `site.spec.ts`).
 

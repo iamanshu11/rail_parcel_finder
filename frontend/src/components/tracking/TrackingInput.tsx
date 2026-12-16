@@ -53,7 +53,8 @@ export function TrackingInput({ id, value, error, notice, valid, shake, onShakeE
         <Input
           ref={inputRef}
           id={id}
-          name="prr"
+          // Deliberately no `name`: if the form were ever submitted natively
+          // (before JavaScript loads), the PRR would end up in the page URL.
           type="text"
           inputMode="numeric"
           autoComplete="off"

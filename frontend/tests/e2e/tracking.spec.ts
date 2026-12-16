@@ -47,6 +47,18 @@ test.describe("tracking hand-off", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("without JavaScript, submitting never puts the PRR in the URL", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const input = page.getByRole("textbox", { name: "PRR number" });
+    await input.fill(SAMPLE_PRR);
+    await input.press("Enter");
+    await page.waitForLoadState();
+    expect(page.url()).not.toContain(SAMPLE_PRR);
+    await context.close();
+  });
+
   test("keyboard only: tab to the field, type and press Enter", async ({ page }) => {
     await page.goto("/en");
     const input = page.getByRole("textbox", { name: "PRR number" });
