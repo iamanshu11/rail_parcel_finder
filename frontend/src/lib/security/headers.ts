@@ -1,0 +1,74 @@
+// Imported by next.config.ts and src/proxy.ts: keep imports relative and
+// free of Node-only modules.
+
+/**
+ * Builds the Content-Security-Policy for one response.
+ *
+ * Strategy (ADR-0002): a fresh nonce per request, generated in src/proxy.ts.
+ * Next.js reads the nonce from this header and applies it to its own inline
+ * and framework scripts; the root layout applies it to the theme script.
+ *
+ * - script-src: nonce + 'strict-dynamic'. No 'unsafe-inline' in production.
+ *   'unsafe-eval' only in development (React dev tooling needs it).
+ * - connect-src 'self': the browser never calls an external API; in
+ *   particular nothing is ever sent to a railway endpoint.
+ * - frame-ancestors 'none': the site cannot be framed (clickjacking).
+ * - form-action 'self': forms cannot post elsewhere.
+ */
+export function buildContentSecurityPolicy({ nonce, isDev }: { nonce: string; isDev: boolean }): string {
+  const directives: Record<string, string[]> = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "style-src": isDev ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`],
+    "img-src": ["'self'", "data:", "blob:"],
+    "font-src": ["'self'"],
+    "connect-src": isDev ? ["'self'", "ws:"] : ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+    "manifest-src": ["'self'"],
+    "worker-src": ["'self'"],
+  };
+  const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(" ")}`);
+  if (!isDev) policy.push("upgrade-insecure-requests");
+  return policy.join("; ");
+}
+
+/** 128 bits from the Web Crypto API, base64-encoded. Works in Node and edge runtimes. */
+export function createNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+export interface HeaderEntry {
+  key: string;
+  value: string;
+}
+
+/**
+ * Static security headers applied to every response from next.config.ts.
+ * The CSP is not here because it needs a per-request nonce (src/proxy.ts).
+ */
+export function buildStaticSecurityHeaders({ isDev }: { isDev: boolean }): HeaderEntry[] {
+  const headers: HeaderEntry[] = [
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    // No referrer is sent anywhere, including to the official portal.
+    { key: "Referrer-Policy", value: "no-referrer" },
+    // Legacy equivalent of frame-ancestors 'none' for older browsers.
+    { key: "X-Frame-Options", value: "DENY" },
+    {
+      key: "Permissions-Policy",
+      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)",
+    },
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+    { key: "X-DNS-Prefetch-Control", value: "off" },
+  ];
+  if (!isDev) {
+    // Only meaningful over HTTPS; browsers ignore it on plain HTTP.
+    headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" });
+  }
+  return headers;
+}

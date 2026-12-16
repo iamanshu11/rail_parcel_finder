@@ -1,0 +1,44 @@
+# Privacy (engineering reference)
+
+The user-facing policy is the `/privacy` page (`frontend/src/app/privacy/page.tsx`). This document records the engineering facts behind it. Keep the two consistent.
+
+## Data collected
+
+| Data | Where it lives | Sent anywhere? |
+| --- | --- | --- |
+| PRR while typing | React state in the browser | No |
+| PRR history (opt-in): `prr`, `searchedAt` | Local Storage `rpt:history:v1` | No |
+| History opt-in flag | Local Storage `rpt:history-enabled:v1` | No |
+| Theme preference | Local Storage `rpt:theme:v1` | No |
+| Server access logs (IP, time, path, user agent) | Hosting provider | Standard; paths never contain a PRR |
+
+Never collected: names, phone numbers, addresses, ID documents, payment data, parcel contents or any parcel status.
+
+There are no cookies, no analytics, no advertising, no third-party scripts, fonts or images, and no server-side history.
+
+## Local history behaviour
+
+- **Off by default.** It is enabled only by the "Remember my searches on this device" checkbox.
+- Up to 20 entries, newest first. Re-tracking a PRR moves it to the top (no duplicates).
+- Tracking again from history re-runs the same hand-off (copy and open the official portal).
+- Other open tabs stay in sync through the `storage` event.
+
+## Data minimisation
+
+- Only the PRR and a timestamp are stored. Unknown fields are dropped when stored data is read.
+- The PRR is never placed in our URLs, so it cannot appear in server logs, browser history entries for our site, or referrers.
+- `Referrer-Policy: no-referrer` means the official portal does not learn which page sent the user.
+
+## Data deletion
+
+- Remove one entry (trash button) or all entries ("Clear all", confirmed in a dialog).
+- Turning off history stops new entries. Existing entries stay until removed, and the UI says so.
+- Clearing site data in the browser removes everything.
+
+## External portal hand-off
+
+The user's PRR reaches Indian Railways only when the user pastes it into the official portal. What that site processes is governed by its own policies. We make no claims about its data handling.
+
+## Legal context (not legal advice)
+
+India's Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025 (notified 14 Nov 2025, phased in over 18 months) apply to digital personal data. Phase 1 holds no personal data on any server. A backend that stores PRRs with IP addresses, push tokens or accounts would need a consent notice, retention limits and breach procedures. Review this with counsel before Milestone 3 or 4.
