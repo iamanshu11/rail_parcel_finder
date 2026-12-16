@@ -8,6 +8,7 @@ import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES, OG_LOCALE, hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { CLARITY_INIT_SCRIPT, isAnalyticsEnabled } from "@/lib/analytics/clarity";
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -55,6 +56,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           request's CSP nonce.
         */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Microsoft Clarity, production only (ADR-0008). Constant loader, nonce-gated like the theme script. */}
+        {isAnalyticsEnabled() ? <script nonce={nonce} dangerouslySetInnerHTML={{ __html: CLARITY_INIT_SCRIPT }} /> : null}
       </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <I18nProvider locale={locale} ui={dict.ui}>

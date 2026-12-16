@@ -1,5 +1,6 @@
 // Imported by next.config.ts and src/proxy.ts: keep imports relative and
 // free of Node-only modules.
+import { CLARITY_CONNECT_ORIGINS, CLARITY_SCRIPT_ORIGIN } from "../analytics/clarity";
 
 /**
  * Builds the Content-Security-Policy for one response.
@@ -11,18 +12,36 @@
  * - script-src: nonce + 'strict-dynamic'. No 'unsafe-inline' in production.
  *   'unsafe-eval' only in development (React dev tooling needs it).
  * - connect-src 'self': the browser never calls an external API; in
- *   particular nothing is ever sent to a railway endpoint.
+ *   particular nothing is ever sent to a railway endpoint. With analytics
+ *   on (production only, ADR-0008) Clarity's origins are added to
+ *   connect-src and img-src, and its script origin to script-src as a
+ *   fallback for browsers without 'strict-dynamic'.
  * - frame-ancestors 'none': the site cannot be framed (clickjacking).
  * - form-action 'self': forms cannot post elsewhere.
  */
-export function buildContentSecurityPolicy({ nonce, isDev }: { nonce: string; isDev: boolean }): string {
+export function buildContentSecurityPolicy({
+  nonce,
+  isDev,
+  analytics = false,
+}: {
+  nonce: string;
+  isDev: boolean;
+  analytics?: boolean;
+}): string {
+  const clarity = analytics ? [...CLARITY_CONNECT_ORIGINS] : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
+      ...(analytics ? [CLARITY_SCRIPT_ORIGIN] : []),
+      ...(isDev ? ["'unsafe-eval'"] : []),
+    ],
     "style-src": isDev ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`],
-    "img-src": ["'self'", "data:", "blob:"],
+    "img-src": ["'self'", "data:", "blob:", ...clarity],
     "font-src": ["'self'"],
-    "connect-src": isDev ? ["'self'", "ws:"] : ["'self'"],
+    "connect-src": [...(isDev ? ["'self'", "ws:"] : ["'self'"]), ...clarity],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

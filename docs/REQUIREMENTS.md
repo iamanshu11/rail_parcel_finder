@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | NFR-01 Security | No CAPTCHA bypass, scraping, undocumented endpoints or iframes | No network code; allow-listed URL; tests scan the source |
 | NFR-02 Security | Strict CSP without `unsafe-inline`/`unsafe-eval` in production | Per-request nonce in `src/proxy.ts` (ADR-0002) |
-| NFR-03 Privacy | No personal data collected; no PRR leaves the device except by the user's own paste | No analytics, no cookies, `Referrer-Policy: no-referrer` |
+| NFR-03 Privacy | No personal data collected; no PRR leaves the device except by the user's own paste | Usage analytics (Microsoft Clarity, production only) with every PRR area masked; no app cookies of our own; `Referrer-Policy: no-referrer` (ADR-0008) |
 | NFR-04 Accessibility | WCAG 2.2 AA target | Semantic HTML, labels, live regions, focus styles, axe scans in light and dark |
 | NFR-05 Responsiveness | Works at 360 px, 390 px, tablet, laptop, desktop | Playwright runs at 360/390 px and desktop; overflow asserted |
 | NFR-06 Performance | Small client bundle | Server Components by default; client islands only for form, history, theme and menu |
@@ -35,7 +35,7 @@
 
 ## Phase 1 scope
 
-Frontend only. No backend, database, API service, analytics or server-side history.
+Frontend only. No backend, database, API service or server-side history. Usage analytics via Microsoft Clarity only (ADR-0008).
 
 ## Acceptance criteria (Phase 1)
 

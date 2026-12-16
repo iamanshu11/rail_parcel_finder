@@ -1,5 +1,6 @@
 "use client";
 
+import { MASK_FROM_ANALYTICS } from "@/lib/analytics/clarity";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export interface ModalProps {
@@ -39,6 +40,8 @@ export function Modal({ open, onClose, title, description, children, actions, si
   return (
     <dialog
       ref={ref}
+      // Dialogs can show a PRR or a receipt photo: hide them from analytics recordings.
+      {...MASK_FROM_ANALYTICS}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {

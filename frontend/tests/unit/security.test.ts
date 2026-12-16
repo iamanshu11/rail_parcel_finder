@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { vercelProductionUrl } from "@/config/site";
+import { CLARITY_INIT_SCRIPT, CLARITY_PROJECT_ID, isAnalyticsEnabled } from "@/lib/analytics/clarity";
 import {
   buildContentSecurityPolicy,
   buildStaticSecurityHeaders,
@@ -77,11 +78,13 @@ describe("static security headers", () => {
 });
 
 describe("source code guarantees", () => {
-  it("uses dangerouslySetInnerHTML only for the constant theme script in the root layout", () => {
+  it("uses dangerouslySetInnerHTML only for constant scripts in the root layout", () => {
     const users = files.filter((f) => f.text.includes("dangerouslySetInnerHTML")).map((f) => f.path);
     expect(users).toEqual(["app/[lang]/layout.tsx"]);
     const layout = files.find((f) => f.path === "app/[lang]/layout.tsx")!.text;
-    expect(layout).toMatch(/dangerouslySetInnerHTML=\{\{ __html: THEME_INIT_SCRIPT \}\}/);
+    const inlined = [...layout.matchAll(/__html: ([A-Z_]+)/g)].map((m) => m[1]);
+    expect(inlined).toEqual(["THEME_INIT_SCRIPT", "CLARITY_INIT_SCRIPT"]);
+    expect(layout).toMatch(/isAnalyticsEnabled\(\) \? <script nonce=\{nonce\}/);
   });
 
   it("makes no network requests from application code", () => {
@@ -105,7 +108,7 @@ describe("source code guarantees", () => {
   it("reads no secret environment variables", () => {
     const envReads = files.flatMap((f) => [...f.text.matchAll(/process\.env\.([A-Z0-9_]+)/g)].map((m) => m[1]));
     for (const name of envReads) {
-      expect(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "NODE_ENV"]).toContain(name);
+      expect(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "NODE_ENV", "VERCEL_ENV"]).toContain(name);
     }
   });
 
@@ -116,9 +119,43 @@ describe("source code guarantees", () => {
     expect(vercelProductionUrl("https://x.vercel.app")).toBeUndefined();
   });
 
-  it("includes no analytics or advertising SDKs", () => {
+  it("includes no advertising SDKs and no analytics other than Clarity", () => {
     for (const { path, text } of files) {
-      expect(text, path).not.toMatch(/googletagmanager|google-analytics|gtag\(|@vercel\/analytics|posthog|mixpanel|segment\.com/i);
+      expect(text, path).not.toMatch(/googletagmanager|google-analytics|gtag\(|@vercel\/analytics|posthog|mixpanel|segment\.com|doubleclick|adsbygoogle/i);
+    }
+    const clarityFiles = files.filter((f) => /https:\/\/[a-z.*]*clarity\.ms/.test(f.text)).map((f) => f.path);
+    expect(clarityFiles).toEqual(["lib/analytics/clarity.ts"]);
+  });
+
+  it("loads Clarity only on the production deployment", () => {
+    expect(isAnalyticsEnabled("production")).toBe(true);
+    for (const env of [undefined, "preview", "development", ""]) expect(isAnalyticsEnabled(env)).toBe(false);
+  });
+
+  it("uses a constant Clarity loader with the project id", () => {
+    expect(CLARITY_INIT_SCRIPT).toContain(`"${CLARITY_PROJECT_ID}"`);
+    expect(CLARITY_INIT_SCRIPT).toContain('"https://www.clarity.ms/tag/"+i');
+  });
+
+  it("allows Clarity's origins in the CSP only when analytics is on", () => {
+    const off = buildContentSecurityPolicy({ nonce: "n", isDev: false });
+    expect(off).not.toContain("clarity");
+    expect(off).toContain("connect-src 'self';");
+    const on = buildContentSecurityPolicy({ nonce: "n", isDev: false, analytics: true });
+    expect(on).toContain("connect-src 'self' https://*.clarity.ms https://c.bing.com");
+    expect(on).toContain("img-src 'self' data: blob: https://*.clarity.ms https://c.bing.com");
+    expect(on).toMatch(/script-src 'self' 'nonce-n' 'strict-dynamic' https:\/\/www\.clarity\.ms/);
+    expect(on).not.toMatch(/unsafe-inline|unsafe-eval/);
+  });
+
+  it("masks every PRR-showing area from analytics recordings", () => {
+    const workspace = files.find((f) => f.path === "components/tracking/TrackingWorkspace.tsx")!.text;
+    expect(workspace).toMatch(/<div \{\.\.\.MASK_FROM_ANALYTICS\}/);
+    expect(files.find((f) => f.path === "components/common/Modal.tsx")!.text).toContain("{...MASK_FROM_ANALYTICS}");
+    // Components that render a PRR must live inside the masked workspace.
+    const page = files.find((f) => f.path === "app/[lang]/page.tsx")!.text;
+    for (const name of ["TrackingForm", "HandoffStatus", "SearchHistory", "ScanReceiptDialog", "ShareButton"]) {
+      expect(page, name).not.toContain(`<${name}`);
     }
   });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { MASK_FROM_ANALYTICS } from "@/lib/analytics/clarity";
 import { useRef, useState } from "react";
 import { TrackingForm } from "@/components/tracking/TrackingForm";
 import { HandoffStatus } from "@/components/tracking/HandoffStatus";
@@ -53,7 +54,8 @@ export function TrackingWorkspace() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+    // Masked in analytics recordings: the form, hand-off steps and history all show PRRs.
+    <div {...MASK_FROM_ANALYTICS} className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
       <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-card-glass shadow-2xl shadow-night/40 backdrop-blur-xl">
         <div aria-hidden="true" className="flex items-center justify-between bg-gradient-to-r from-night-3 to-night px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.25em] text-amber">
           <span>PRR · Parcel</span>

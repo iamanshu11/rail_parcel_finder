@@ -25,7 +25,7 @@ One tool per job: Vitest for unit and component tests (no Jest), Playwright for 
 - **Hindi / i18n:** locale negotiation, path switching, dictionary key/placeholder parity, Devanagari coverage (`i18n.test.ts`); Hindi UI, redirects, `<html lang>`, hreflang, no cookie (`ScanAndShare.test.tsx`, `site.spec.ts`).
 - **Receipt scanning:** candidate extraction incl. split digits, labels, phone flags, duplicates (`prr-extract.test.ts`); dialog flow with a mocked engine (`ScanAndShare.test.tsx`); **real on-device OCR** on a synthetic receipt, same-origin-only requests, no auto-submit (`scan-share.spec.ts`); OCR asset version pin and CSP (`ocr-assets.test.ts`, `site.spec.ts`).
 - **Sharing:** share sheet, cancel, copy fallback, PRR never in a URL (`share.test.ts`, `scan-share.spec.ts`).
-- **Security:** allow-list rejects untrusted destinations, safe link attributes, no analytics, no secret env reads, no unsafe HTML, strict CSP and headers (`security.test.ts`, `site.spec.ts`).
+- **Security:** allow-list rejects untrusted destinations, safe link attributes, analytics limited to Clarity, production-only and masked, Clarity origins in the CSP only when on, no secret env reads, no unsafe HTML, strict CSP and headers (`security.test.ts`, `site.spec.ts`).
 
 ## Commands
 

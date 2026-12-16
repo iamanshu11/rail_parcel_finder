@@ -192,7 +192,7 @@ export const en = {
       { title: "Scan, don’t type", body: "Point your camera at the receipt and pick the PRR. The photo never leaves your phone." },
       { title: "Share with the receiver", body: "Send the PRR and tracking steps on WhatsApp, SMS or any app in one tap." },
       { title: "हिन्दी में भी", body: "Use the whole app in English or Hindi. Switch any time from the header." },
-      { title: "Private by design", body: "No account, no cookies, no analytics. Your PRR is never sent to a server." },
+      { title: "Private by design", body: "No account needed. Your PRR is never sent to a server and is hidden from our usage analytics." },
     ],
     howHeading: "How it works",
     howIntro:
@@ -222,7 +222,7 @@ export const en = {
 
   footer: {
     statusFrom: "Parcel status comes only from the official portal: {portal}",
-    noTracking: "No account, no tracking cookies, no analytics. Search history and receipt photos stay on your device.",
+    noTracking: "No account. Usage analytics by Microsoft Clarity, with your PRR hidden. Search history and receipt photos stay on your device.",
   },
 
 
@@ -287,7 +287,7 @@ export const en = {
         "What information the parcel tracker processes, how receipt scanning and on-device PRR history work, and how to delete your data.",
       eyebrow: "Privacy",
       title: "Privacy",
-      intro: "We have no accounts, no analytics and no server-side storage. Here is exactly what happens.",
+      intro: "We have no accounts and no server-side storage. We use Microsoft Clarity to see how the site is used. Here is exactly what happens.",
       sections: [
         {
           title: "Information processed",
@@ -328,9 +328,11 @@ export const en = {
           ],
         },
         {
-          title: "Cookies and tracking",
+          title: "Analytics and cookies",
           paragraphs: [
-            "This site sets no cookies and uses no analytics, advertising or third-party scripts. Your PRR is never sent to analytics or advertising services.",
+            "We use Microsoft Clarity to understand how people use the site, such as clicks, scrolling and which pages are visited, so we can improve it. Clarity records page interactions and sets its own cookies (for example _clck and _clsk) to recognise repeat visits. Data is processed by Microsoft under its privacy statement (privacy.microsoft.com).",
+            "The PRR box, the hand-off steps, your search history and the receipt scanner are **hidden from these recordings**, so your PRR and receipt photo are never sent to Clarity. The PRR is never put in a page address either.",
+            "We use no advertising. To opt out, block cookies for clarity.ms in your browser or use a content blocker.",
           ],
         },
         {

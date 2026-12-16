@@ -17,7 +17,14 @@ The user-facing policy is the `/privacy` page (`frontend/src/app/privacy/page.ts
 
 Never collected: names, phone numbers, addresses, ID documents, payment data, parcel contents or any parcel status.
 
-There are no cookies, no analytics, no advertising, no third-party scripts, fonts or images, and no server-side history.
+There is no advertising, no third-party font or image, and no server-side history.
+
+## Usage analytics: Microsoft Clarity (since 16 Dec 2026)
+
+- **What:** Microsoft Clarity records page interactions (clicks, scrolls, page views, a session replay) and sets cookies (`_clck`, `_clsk` on our domain; `CLID`, `MUID` and others on clarity.ms / bing.com). Data is processed by Microsoft. Project id: `ztythvsve2`.
+- **Where:** production deployment only (`VERCEL_ENV=production`). Local runs, tests and preview deployments load nothing.
+- **PRR protection:** the tracking workspace (PRR input, hand-off steps, history, share) and every dialog (including the receipt scanner and its photo preview) carry `data-clarity-mask`. We verified on 16 Dec 2026 that a typed and submitted test PRR does not appear in Clarity's decoded uploads. The PRR is never in a URL.
+- **Consent:** loaded for every visitor without a consent prompt, by the owner's decision. Disclosed in the footer and on the privacy page. **Review this against the DPDP Act 2023 rules and Clarity's terms before wider promotion**; an opt-in banner can be added if needed.
 
 ## Local history behaviour
 

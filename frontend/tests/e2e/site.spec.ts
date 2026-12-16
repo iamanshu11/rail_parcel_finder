@@ -155,3 +155,14 @@ test.describe("navigation", () => {
     await expect(page.getByRole("navigation", { name: "मुख्य" }).getByRole("link", { name: "परिचय" })).toHaveAttribute("aria-current", "page");
   });
 });
+
+test.describe("analytics", () => {
+  test("Clarity is off outside production, and PRR areas are masked", async ({ page, requests }) => {
+    await page.goto("/en");
+    await expect(page.locator('script[src*="clarity.ms"]')).toHaveCount(0);
+    expect(requests.filter((r) => r.url().includes("clarity"))).toEqual([]);
+    await expect(page.locator("[data-clarity-mask]").filter({ has: page.getByRole("textbox", { name: "PRR number" }) })).toHaveCount(1);
+    await page.getByRole("button", { name: "Scan receipt" }).click();
+    await expect(page.getByRole("dialog")).toHaveAttribute("data-clarity-mask", "true");
+  });
+});

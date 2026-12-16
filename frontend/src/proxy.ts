@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildContentSecurityPolicy, createNonce } from "@/lib/security/headers";
 import { hasLocale, negotiateLocale } from "@/lib/i18n/config";
+import { isAnalyticsEnabled } from "@/lib/analytics/clarity";
 
 /**
  * Runs before every page request and does two things:
@@ -28,7 +29,11 @@ export function proxy(request: NextRequest) {
   }
 
   const nonce = createNonce();
-  const csp = buildContentSecurityPolicy({ nonce, isDev: process.env.NODE_ENV === "development" });
+  const csp = buildContentSecurityPolicy({
+    nonce,
+    isDev: process.env.NODE_ENV === "development",
+    analytics: isAnalyticsEnabled(),
+  });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);

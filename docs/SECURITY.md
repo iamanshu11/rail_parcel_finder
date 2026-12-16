@@ -8,7 +8,7 @@ Security baseline for Phase 1 (frontend only). Reporting instructions are in the
 | --- | --- | --- |
 | Automating the railway portal (CAPTCHA bypass, scraping, internal endpoints) | Critical | Not built. No network code. Tests fail if `fetch`, XHR, beacons or known internal endpoint names appear in `src/` |
 | Open redirect / navigation to an untrusted site | High | One constant URL, `isOfficialPortalUrl` allow-list, `OfficialPortalLink` with fixed `href`; no URL is built from input |
-| PRR leakage (URL, referrer, logs, analytics) | High | PRR never placed in a URL; `Referrer-Policy: no-referrer`; no analytics; e2e test asserts no request contains the PRR |
+| PRR leakage (URL, referrer, logs, analytics) | High | PRR never placed in a URL; `Referrer-Policy: no-referrer`; Clarity analytics masks all PRR areas (verified by decoding uploads); e2e test asserts no request contains the PRR |
 | XSS | High | React escaping; no `dangerouslySetInnerHTML` except the constant theme script (test-enforced); strict nonce CSP; stored history re-validated |
 | Reverse tabnabbing | Medium | `opener = null` after `window.open`; `rel="noopener noreferrer"` on links |
 | Clickjacking | Medium | `frame-ancestors 'none'` and `X-Frame-Options: DENY` |
@@ -49,6 +49,7 @@ Only `OfficialPortalLink` renders external links: fixed `href`, `target="_blank"
 | Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)` | `next.config.ts` |
 | Cross-Origin-Resource-Policy | `same-origin` | `next.config.ts` |
 | X-Powered-By | removed (`poweredByHeader: false`) | `next.config.ts` |
+| CSP additions on production (Clarity) | `script-src … https://www.clarity.ms` (fallback only; `'strict-dynamic'` governs), `connect-src`/`img-src` add `https://*.clarity.ms https://c.bing.com` | `src/lib/security/headers.ts`, `src/lib/analytics/clarity.ts` |
 | CSP for `/ocr/*` | `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'` + `Cache-Control: public, max-age=31536000, immutable` | `next.config.ts` (`buildOcrAssetHeaders`) |
 
 `'wasm-unsafe-eval'` applies **only** to the OCR worker files and permits compiling WebAssembly, not evaluating JavaScript. Page CSP is unchanged. The language redirect in `src/proxy.ts` sets `Vary: Accept-Language` and no cookie.
