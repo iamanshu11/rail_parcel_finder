@@ -20,6 +20,15 @@ function resolveSiteUrl(raw: string | undefined): URL {
 }
 
 /**
+ * On Vercel, the production hostname (no protocol) is exposed automatically
+ * at build time as a public system variable. Used only when
+ * NEXT_PUBLIC_SITE_URL is not set, so canonical links never say localhost.
+ */
+export function vercelProductionUrl(host: string | undefined): string | undefined {
+  return host && /^[a-z0-9.-]+$/i.test(host) ? `https://${host}` : undefined;
+}
+
+/**
  * Language-independent settings. Translated names, descriptions and the
  * independence statement live in src/lib/i18n/dictionaries.
  */
@@ -27,5 +36,7 @@ export const siteConfig = {
   /** English name, used where no locale applies (manifest, OG image). */
   name: "Indian Railway Parcel Tracker",
   shortName: "Parcel Tracker",
-  url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
+  url: resolveSiteUrl(
+    process.env.NEXT_PUBLIC_SITE_URL ?? vercelProductionUrl(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL),
+  ),
 } as const;

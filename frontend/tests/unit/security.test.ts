@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { vercelProductionUrl } from "@/config/site";
 import {
   buildContentSecurityPolicy,
   buildStaticSecurityHeaders,
@@ -103,7 +104,16 @@ describe("source code guarantees", () => {
 
   it("reads no secret environment variables", () => {
     const envReads = files.flatMap((f) => [...f.text.matchAll(/process\.env\.([A-Z0-9_]+)/g)].map((m) => m[1]));
-    for (const name of envReads) expect(["NEXT_PUBLIC_SITE_URL", "NODE_ENV"]).toContain(name);
+    for (const name of envReads) {
+      expect(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "NODE_ENV"]).toContain(name);
+    }
+  });
+
+  it("only turns a plain Vercel hostname into a site URL", () => {
+    expect(vercelProductionUrl("rail-parcel-finder.vercel.app")).toBe("https://rail-parcel-finder.vercel.app");
+    expect(vercelProductionUrl(undefined)).toBeUndefined();
+    expect(vercelProductionUrl("evil.com/path?x=1")).toBeUndefined();
+    expect(vercelProductionUrl("https://x.vercel.app")).toBeUndefined();
   });
 
   it("includes no analytics or advertising SDKs", () => {
